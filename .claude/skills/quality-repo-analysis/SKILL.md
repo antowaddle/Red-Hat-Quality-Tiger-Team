@@ -10,7 +10,7 @@ Analyzes a repository's quality practices and provides actionable recommendation
 ## Usage
 
 ```bash
-/quality-repo-analysis [repository-url]
+/quality-repo-analysis [repository-url] [--skip-history]
 ```
 
 ## Examples
@@ -74,6 +74,25 @@ This skill performs a comprehensive quality assessment across 8 dimensions:
 - `.claude/rules/` directory and rule files
 - Test creation rule coverage
 - Rule quality assessment (comprehensive, actionable, framework-specific)
+
+## Additional Section: Historical Bug Coverage (not scored)
+
+When Jira access and `gh` are available, the report also includes a historical bug coverage
+section for the **component** that owns the analyzed repository. It covers **backend bugs
+caught by the frontend Cypress test suite** (`labels = cypress_found_bug`), and says so in a
+bold note directly under the heading. For each, it asks: *would an existing test fail if the
+bug recurred?* Each COVERED/PARTIAL verdict quotes the assertion that would fail, and each gap
+carries a suggested fix. It is rendered **inside this report** — there is no separate bug
+report.
+
+- **Additive** — it does not change the 8-dimension score or `overall_score`.
+- **Optional** — skip with `--skip-history`.
+- **Degrades gracefully** — marked "not assessed" when Jira/`gh` is unavailable or no component
+  maps to the repo.
+- **Per-component** — the section names the repos the component includes, so a component-wide
+  result is not mistaken for a repo-only verdict.
+- Engine and procedure: `../bug-gap-auditor/SKILL.md` — the same engine the standalone
+  `/bug-gap-auditor` command uses. There is no second implementation.
 
 ## Output
 
@@ -156,6 +175,7 @@ The skill uses the Agent tool to:
 - Works best with Go, TypeScript/JavaScript, Python projects
 - Analyzes Kubernetes operators, web applications, and CLI tools
 - Python 3.6+ required for HTML report generation
+- The additional historical bug section needs Jira access (Atlassian MCP) and `gh`; without them it is marked "not assessed" and the quality score is unaffected
 
 ## Files
 

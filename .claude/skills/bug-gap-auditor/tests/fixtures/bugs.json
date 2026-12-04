@@ -1,0 +1,83 @@
+{
+  "jql": "project in (RHAI, RHOAIENG) AND priority = Blocker AND issuetype = Bug ORDER BY key ASC",
+  "bugs": [
+    {
+      "key": "RHAI-1001",
+      "summary": "InferenceService creation returns Forbidden when using the shipped Role",
+      "description": "The odh-model-controller ServiceAccount lacks get on apiservers.config.openshift.io, so createInferenceService fails with Forbidden instead of being admitted.",
+      "components": ["Model Serving"],
+      "labels": [],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-01",
+      "comments": ["Root cause in the ClusterRole. Fix PR: https://github.com/opendatahub-io/odh-model-controller/pull/12"],
+      "links": [],
+      "issuetype": "Bug"
+    },
+    {
+      "key": "RHAI-1002",
+      "summary": "Model serving page shows 500 when a namespace has no ServingRuntime",
+      "description": "Dashboard request to the model controller fails when ServingRuntime is absent.",
+      "components": ["Model Serving"],
+      "labels": [],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-02",
+      "comments": [],
+      "links": [],
+      "issuetype": "Bug"
+    },
+    {
+      "key": "RHAI-1003",
+      "summary": "Nightly image build fails on s390x",
+      "description": "The release pipeline cannot build the image on s390x.",
+      "components": [],
+      "labels": [],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-03",
+      "comments": [],
+      "links": [],
+      "issuetype": "Task"
+    },
+    {
+      "key": "RHAI-1004",
+      "summary": "RHOAI dependency OLM install stalled on rhcl-operator InstallPlan; RHOAI/DSC never installed",
+      "description": "### Run context\n- Build: rhoai-test-flow #31\n\n### Source\n- https://github.com/opendatahub-io/opendatahub-operator\n- CI tests: https://github.com/opendatahub-io/opendatahub-tests\n\n### Symptom\nInstallPlan never completes, DSC missing.",
+      "components": ["AI Core Platform"],
+      "labels": ["gate:smoke"],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-04",
+      "comments": [],
+      "links": [],
+      "issuetype": "Bug"
+    },
+    {
+      "key": "RHAI-1005",
+      "summary": "[maas] Failed test: test_maas_inference_with_new_api_key_post_upgrade",
+      "description": "**Created by TFA Sign-Off workflow**\n\n**Component:** maas\n**Test:** test_maas_inference_with_new_api_key_post_upgrade\n**Class:** Maas Billing.TestMaaSInferenceWithLlmDPostUpgrade",
+      "components": ["Model as a Service"],
+      "labels": ["test-failed", "gate:upgrade", "tfa-product-bug"],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-05",
+      "comments": [],
+      "links": [],
+      "issuetype": "Bug"
+    },
+    {
+      "key": "RHAI-1006",
+      "summary": "[TEST ONLY][IGNORE — NO ACTION REQUIRED] SDG Slack blocker alert delivery verification",
+      "description": "Verification ticket.",
+      "components": ["SDG"],
+      "labels": [],
+      "priority": "Blocker",
+      "status": "Closed",
+      "created": "2026-05-06",
+      "comments": [],
+      "links": [],
+      "issuetype": "Bug"
+    }
+  ]
+}
