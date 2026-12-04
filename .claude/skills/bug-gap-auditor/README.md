@@ -26,7 +26,7 @@ audits a Jira component's blocker history across whichever repositories those bu
 | Engine (CLI, 9 stdlib-only modules) | this directory (`cli.py`, `trace_repo.py`, …) |
 | Curated component registry | `components.json` |
 | Procedure references | `references/` |
-| Tests (73) | `tests/` |
+| Tests (20) | `tests/` |
 | Run artefacts | `.bug-gap-auditor/runs/<timestamp>/` |
 
 ## Verdicts
@@ -40,7 +40,7 @@ audits a Jira component's blocker history across whichever repositories those bu
 ## Verify
 
 ```bash
-python3 -m unittest discover -s .claude/skills/bug-gap-auditor/tests -v   # 73 OK
+python3 -m unittest discover -s .claude/skills/bug-gap-auditor/tests -v   # 20 OK
 python3 .claude/skills/bug-gap-auditor/cli.py trace \
   --bugs .claude/skills/bug-gap-auditor/tests/fixtures/bugs.json --out /tmp/traced.json
 ```
