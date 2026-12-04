@@ -51,3 +51,10 @@ htmlcov/
 *.tmp
 *.temp
 .cache/
+
+# bug-gap-auditor run artefacts (cloned repos, test inventories, reports)
+.bug-gap-auditor/
+
+# quality-repo-analysis generated reports
+quality-analysis-*.md
+quality-report-*.html

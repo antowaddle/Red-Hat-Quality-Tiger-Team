@@ -298,6 +298,154 @@ def extract_sections(content: str, section_title: str) -> List[Dict[str, str]]:
     return items
 
 
+def extract_markdown_section(content: str, prefix: str):
+    """Return (heading, body) for the first '## <prefix>...' section, or ('', '')."""
+    pattern = rf'^## ({re.escape(prefix)}[^\n]*)\n(.*?)(?=^## |\Z)'
+    match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
+    if not match:
+        return '', ''
+    return match.group(1).strip(), match.group(2).strip()
+
+
+JIRA_BROWSE = "https://redhat.atlassian.net/browse/"
+
+
+def _inline_md(text: str) -> str:
+    text = escape(text)
+    text = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)',
+                  r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+    # Backticked Jira keys become links; other backticks become code.
+    text = re.sub(
+        r'`((?:RHAI|RHOAIENG)-\d+)`',
+        lambda m: f'<a href="{JIRA_BROWSE}{m.group(1)}" target="_blank" rel="noopener">{m.group(1)}</a>',
+        text)
+    text = re.sub(r'`([^`]+)`', r'<code>\1</code>', text)
+    return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
+
+
+_VERDICTS = ("COVERED", "PARTIAL", "GAP", "NOT TESTABLE", "OBSOLETE", "UNKNOWN")
+
+
+def markdown_block_to_html(text: str) -> str:
+    """Minimal Markdown → HTML for appended sections: tables, bullet lists, bold, paragraphs."""
+    lines = text.splitlines()
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        if not line:
+            i += 1
+            continue
+        if line.startswith('```'):
+            i += 1
+            code = []
+            while i < len(lines) and not lines[i].strip().startswith('```'):
+                code.append(lines[i])
+                i += 1
+            i += 1  # closing fence
+            out.append('<pre style="background:#f6f8fa;border:1px solid #ddd;border-radius:4px;'
+                       'padding:.6rem;overflow:auto"><code>'
+                       f'{escape(chr(10).join(code))}</code></pre>')
+            continue
+        if line.startswith('|'):
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith('|'):
+                cells = [c.strip() for c in lines[i].strip().strip('|').split('|')]
+                if not all(re.fullmatch(r':?-{2,}:?', c) for c in cells):
+                    rows.append(cells)
+                i += 1
+            if rows:
+                out.append('<table class="coverage-table">')
+                for row_index, cells in enumerate(rows):
+                    tag = 'th' if row_index == 0 else 'td'
+                    rendered = []
+                    for cell in cells:
+                        label = cell.strip().upper()
+                        if label in _VERDICTS:
+                            css = 'verdict verdict-' + label.lower().replace(' ', '-')
+                            rendered.append(f'<{tag}><span class="{css}">{_inline_md(cell)}</span></{tag}>')
+                        else:
+                            rendered.append(f'<{tag}>{_inline_md(cell)}</{tag}>')
+                    out.append('<tr>' + ''.join(rendered) + '</tr>')
+                out.append('</table>')
+            continue
+        if line.startswith('### '):
+            head = line[4:].strip()
+            match = re.match(r'(COVERED|PARTIAL|GAP|NOT TESTABLE|OBSOLETE|UNKNOWN)\b(.*)', head)
+            if match:
+                verdict = match.group(1)
+                rest = match.group(2).strip()
+                i += 1
+                block = []
+                while (i < len(lines) and not lines[i].startswith('### ')
+                       and not lines[i].startswith('## ')):
+                    block.append(lines[i])
+                    i += 1
+                body = markdown_block_to_html("\n".join(block))
+                css = verdict.lower().replace(' ', '-')
+                out.append(f'<div class="gap-card gap-card-{css}">'
+                           f'<div class="gap-card-head"><span class="verdict verdict-{css}">{verdict}</span>'
+                           f' {_inline_md(rest)}</div>'
+                           f'<div class="gap-card-body">{body}</div></div>')
+                continue
+            out.append(f'<h3>{_inline_md(head)}</h3>')
+            i += 1
+            continue
+        if line.startswith('- '):
+            out.append('<ul>')
+            while i < len(lines) and lines[i].strip().startswith('- '):
+                out.append(f'<li>{_inline_md(lines[i].strip()[2:])}</li>')
+                i += 1
+            out.append('</ul>')
+            continue
+        out.append(f'<p>{_inline_md(line)}</p>')
+        i += 1
+    return '\n'.join(out)
+
+
+_COVERAGE_CSS = """<style>
+.coverage-summary p{margin:.5rem 0;line-height:1.55}
+.coverage-summary .coverage-table{width:100%;border-collapse:collapse;margin:.75rem 0 1.1rem;font-size:.94rem}
+.coverage-summary .coverage-table th{text-align:left;padding:.55rem .7rem;background:#f3f6fb;border-bottom:2px solid #dbe3ef;font-weight:600}
+.coverage-summary .coverage-table td{padding:.55rem .7rem;border-bottom:1px solid #edf1f7;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.coverage-summary .coverage-table a,.coverage-summary .coverage-table code{overflow-wrap:anywhere;word-break:break-word}
+.coverage-summary .coverage-table tr:nth-child(even) td{background:#fafbfd}
+.coverage-summary .coverage-table tr:hover td{background:#f5f8fd}
+.coverage-summary .verdict{display:inline-block;padding:.12rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.coverage-summary .verdict-covered{background:#e6f4ea;color:#1e7b34}
+.coverage-summary .verdict-partial{background:#fff4e5;color:#a15c00}
+.coverage-summary .verdict-gap{background:#fdecea;color:#b3261e}
+.coverage-summary .verdict-not-testable{background:#eef0f2;color:#57606a}
+.coverage-summary .verdict-obsolete{background:#eef0f2;color:#57606a}
+.coverage-summary .verdict-unknown{background:#f3e8fd;color:#6b2fa0}
+.coverage-summary ul{margin:.4rem 0 .6rem 1.2rem}
+.coverage-summary .gap-card{border:1px solid #e6ebf2;border-left:4px solid #57606a;border-radius:6px;padding:.7rem .9rem;margin:.6rem 0;background:#fff}
+.coverage-summary .gap-card-gap{border-left-color:#b3261e}
+.coverage-summary .gap-card-covered{border-left-color:#1e7b34}
+.coverage-summary .gap-card-partial{border-left-color:#a15c00}
+.coverage-summary .gap-card-unknown{border-left-color:#6b2fa0}
+.coverage-summary .gap-card-not-testable{border-left-color:#57606a}
+.coverage-summary .gap-card-head{font-weight:600;margin-bottom:.3rem;overflow-wrap:anywhere}
+.coverage-summary .gap-card-head .verdict{margin-right:.45rem}
+.coverage-summary .gap-card-body p{margin:.3rem 0;line-height:1.5}
+.coverage-summary .gap-card-body a{overflow-wrap:anywhere}
+</style>"""
+
+
+def render_markdown_section(content: str, prefix: str) -> str:
+    """Render an appended Markdown section as a collapsible card, or '' when absent."""
+    heading, body = extract_markdown_section(content, prefix)
+    if not body:
+        return ''
+    return f'''<div class="section">
+                <h2 class="section-title" onclick="toggleSection(this)">
+                    {escape(heading)}
+                    <span class="toggle-icon">▼</span>
+                </h2>
+                <div class="section-content"><div class="coverage-summary">{_COVERAGE_CSS}
+{markdown_block_to_html(body)}</div></div>
+            </div>'''
+
+
 def extract_recommendations(content: str) -> Dict[str, List[str]]:
     """Extract recommendations by priority"""
     recommendations = {'P0': [], 'P1': [], 'P2': []}
@@ -369,6 +517,8 @@ def generate_html(markdown_content: str, repo_name: str = "Repository") -> str:
         avg_score = summary.get('overall_score', 0)
         if avg_score == 0 and scorecard:
             avg_score = sum(item['score'] for item in scorecard) / len(scorecard)
+
+    coverage_section_html = render_markdown_section(markdown_body, 'Historical Bug Coverage')
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -739,6 +889,8 @@ def generate_html(markdown_content: str, repo_name: str = "Repository") -> str:
             </div>
 
             {generate_section('Critical Gaps', critical_gaps)}
+
+            {coverage_section_html}
 
             {generate_section('Quick Wins', quick_wins)}
 

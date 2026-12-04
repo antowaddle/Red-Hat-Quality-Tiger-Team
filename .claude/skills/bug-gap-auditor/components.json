@@ -1,0 +1,200 @@
+{
+  "_comment": "One entry per Jira component. 'repos' is where that component's code lives — never shared between entries. An entry with no repos is skipped, so leaving 'repos' empty is safer than guessing. 'confidence' is for humans: confirmed = a ticket named the repo, likely = prior mapping, unverified.",
+  "entries": [
+    {
+      "component": "AI Core Dashboard",
+      "team": "dashboard",
+      "repos": ["opendatahub-io/odh-dashboard"],
+      "guest_tests": ["opendatahub-io/opendatahub-tests"],
+      "area_labels": ["dashboard-area-maas", "dashboard-area-model-serving", "dashboard-area-pipelines"],
+      "keywords": ["dashboard"],
+      "unique_keywords": ["odh-dashboard"],
+      "last_verified": "2026-11-25",
+      "confidence": "confirmed",
+      "notes": "Repo named in every ticket that carries file paths."
+    },
+    {
+      "component": "AI Core Platform",
+      "team": "platform",
+      "repos": ["opendatahub-io/opendatahub-operator", "opendatahub-io/odh-observability"],
+      "last_verified": "2026-11-25",
+      "confidence": "confirmed",
+      "notes": "odh-observability named in RHAI-59731; operator implied by every DSC/tests ticket."
+    },
+    {
+      "component": "Notebooks Server",
+      "team": "notebooks",
+      "repos": ["opendatahub-io/odh-workbenches-operator"],
+      "confidence": "confirmed",
+      "notes": "Named in RHAI-59588 manifest-validation failure."
+    },
+    {
+      "component": "AI Pipelines",
+      "team": "pipelines",
+      "repos": ["opendatahub-io/data-science-pipelines-operator", "opendatahub-io/data-science-pipelines"],
+      "confidence": "confirmed",
+      "notes": "Both listed as candidate repositories in RHAI-58715."
+    },
+    {
+      "component": "AI Guardrails",
+      "team": "trustyai",
+      "repos": ["red-hat-data-services/nemo-guardrails"],
+      "confidence": "confirmed",
+      "notes": "Named in RHAI-39045."
+    },
+    {
+      "component": "Model as a Service",
+      "team": "maas",
+      "repos": ["opendatahub-io/ai-gateway-operator", "opendatahub-io/models-as-a-service"],
+      "confidence": "confirmed",
+      "notes": "Both named in RHAI-59026. Kuadrant also involved for gateway work."
+    },
+    {
+      "component": "Serving Orchestration",
+      "team": "serving",
+      "repos": ["opendatahub-io/kserve"],
+      "confidence": "confirmed",
+      "notes": "LLMInferenceService and kserve-router-scheduler appear in tickets; the Serving Orchestration vs Model Serving split is unverified."
+    },
+    {
+      "component": "Model Serving",
+      "team": "serving",
+      "repos": ["opendatahub-io/kserve"],
+      "confidence": "likely",
+      "notes": "Same caveat as Serving Orchestration."
+    },
+    {
+      "component": "Feature Store",
+      "team": "feast",
+      "repos": ["opendatahub-io/feast-module-operator", "opendatahub-io/feast"],
+      "confidence": "confirmed",
+      "notes": "From the odh-dashboard repo profiles, not from a RHAI ticket."
+    },
+    {
+      "component": "AI Hub",
+      "team": "model-registry",
+      "repos": ["opendatahub-io/model-registry-operator"],
+      "confidence": "confirmed",
+      "notes": "From the odh-dashboard repo profiles."
+    },
+    {
+      "component": "MLflow",
+      "team": "pipelines",
+      "repos": ["opendatahub-io/mlflow-operator"],
+      "confidence": "unverified",
+      "notes": "From the odh-dashboard repo profiles."
+    },
+    {
+      "component": "AI Evaluations",
+      "team": "trustyai",
+      "repos": ["opendatahub-io/eval-hub"],
+      "confidence": "unverified",
+      "notes": "odh-eval-hub images appear in tickets; repo name not confirmed."
+    },
+    {
+      "component": "AI Safety",
+      "team": "trustyai",
+      "repos": ["opendatahub-io/trustyai-service-operator"],
+      "confidence": "unverified",
+      "notes": "odh-trustyai images appear in tickets; repo name not confirmed."
+    },
+    {
+      "component": "OCPMCPLO",
+      "team": "agentic",
+      "repos": ["Kuadrant/kuadrant-operator"],
+      "confidence": "unverified",
+      "notes": "Kuadrant conformance tests carry the OCPMCPLO component; RHCL operator also involved."
+    },
+    {
+      "component": "Data Registry",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence. Entry is skipped until someone fills this in."
+    },
+    {
+      "component": "Data Connect Hub",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "AutoRAG",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence; UI work is inside odh-dashboard."
+    },
+    {
+      "component": "AutoML",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Data Processing",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Training Kubeflow",
+      "team": "training",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Ray Training",
+      "team": "training",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence; KubeRay is a guess, not evidence."
+    },
+    {
+      "component": "Fine Tuning",
+      "team": "training",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Distributed Workloads",
+      "team": "training",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence; KubeRay/CodeFlare unconfirmed."
+    },
+    {
+      "component": "LlamaStack",
+      "team": "agentic",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "AgentOps",
+      "team": "agentic",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Agentic",
+      "team": "agentic",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    },
+    {
+      "component": "Model Validation",
+      "team": "data",
+      "repos": [],
+      "confidence": "unknown",
+      "notes": "No repo evidence."
+    }
+  ]
+}

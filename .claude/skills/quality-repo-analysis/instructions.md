@@ -140,6 +140,41 @@ Examine test files and configuration:
 - CI grep: `--coverprofile`, `pytest-cov`, `--coverage`, `coverageThreshold`, `coverage-minimum`
 - PR reporting: `codecov/codecov-action`, coverage comment bots, threshold enforcement
 
+### Step 3c: Historical Bug Coverage (additional, not scored)
+
+Run this after Step 3 unless `--skip-history` was passed. It uses the standalone
+`bug-gap-auditor` engine — do not reimplement it. Requires Jira (Atlassian MCP) and `gh`. If
+either is unavailable, append the section as "not assessed" and continue; never fail the run.
+
+**Scope the population to Cypress-detected blockers** by adding this to the JQL:
+`AND labels = cypress_found_bug`. These are **backend bugs caught by the frontend Cypress test
+suite**; put the sentence "**Note: The following are backend bugs caught by the frontend Cypress
+test suite** — detected in Cypress E2E runs and labelled `cypress_found_bug`." directly under
+the section heading. This section is rendered **inside this quality report** — do not create or
+link a separate bug report; the quality report is the deliverable.
+
+1. **Resolve the component that owns this repository:**
+   ```bash
+   python3 .claude/skills/bug-gap-auditor/cli.py components --repo owner/repo
+   ```
+   - **No match** → note "Historical Bug Coverage — not assessed (no component maps to this
+     repo)" and continue.
+   - **One or more matches** → audit each component using Steps 2–6 of
+     `.claude/skills/bug-gap-auditor/SKILL.md` (collect closed Blocker bugs with the Cypress
+     label, trace, inventory, prefilter, judge, render). Write artefacts under
+     `.bug-gap-auditor/runs/<timestamp>/`.
+
+2. **Summarise each component** into a Markdown section:
+   ```bash
+   python3 .claude/skills/bug-gap-auditor/cli.py summary \
+     --records <run>/records.json --component "<name>" \
+     --repos <repos...> --out <run>/coverage-summary.md
+   ```
+
+3. **Insert the section(s)** immediately after the **Critical Gaps** section and before **Quick
+   Wins**. **Do not** add them to the YAML scorecard and **do not** change `overall_score`.
+   Coverage is per-component; the section names the repos it covers.
+
 ### Step 4: Static Analysis Assessment
 
 Review linting, FIPS compliance, and dependency management:
@@ -352,6 +387,8 @@ After completing the analysis, generate both markdown and HTML reports:
    - Include detailed markdown content after the frontmatter
 
 2. **Automatically Generate HTML Report**
+   - If Step 3c produced a coverage summary, append it to `quality-analysis-{repo-name}.md`
+     before generating the HTML so both versions carry it.
    - Run the HTML generator using uv to ensure dependencies are available
    - **IMPORTANT**: Use relative paths (just filenames) so permissions work for all users
    - **IMPORTANT**: Replace `{repo-name}` with the actual extracted repository name
